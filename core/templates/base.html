@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Young Capitalists{% endblock %} | Investor Club</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+  <!-- Navigation Shell -->
+  <nav class="navbar" id="app-navbar">
+    <a href="{% url 'home' %}" class="nav-brand" id="brand-logo">
+      Young Capitalists<span>.</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="{% url 'investments' %}" class="nav-link {% if request.resolver_match.url_name == 'investments' or request.resolver_match.url_name == 'stock_detail' %}active{% endif %}">Investments</a></li>
+      <li><a href="{% url 'news' %}" class="nav-link {% if request.resolver_match.url_name == 'news' %}active{% endif %}">News</a></li>
+      <li><a href="{% url 'challenges' %}" class="nav-link {% if request.resolver_match.url_name == 'challenges' %}active{% endif %}">Challenges</a></li>
+      <li><a href="{% url 'thesis_dashboard' %}" class="nav-link {% if 'thesis' in request.path %}active{% endif %}">Thesis</a></li>
+      <li><a href="{% url 'dictionary' %}" class="nav-link {% if request.resolver_match.url_name == 'dictionary' %}active{% endif %}">Dictionary</a></li>
+      
+      {% if user.is_authenticated %}
+        <li><span class="nav-link" style="color: var(--text-muted);">Hi, {{ user.username }}</span></li>
+        {% if user.is_staff %}
+          <li><a href="/admin/" class="nav-link" target="_blank" style="color: var(--emerald-dark); font-weight: bold;">Admin</a></li>
+        {% endif %}
+        <li><a href="{% url 'logout' %}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Logout</a></li>
+      {% else %}
+        <li><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+        <li><a href="{% url 'signup' %}" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Sign Up</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- Notification Feed -->
+  <div class="container" style="margin-bottom: 0;">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="alert alert-{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  <!-- Main Body Content -->
+  <main class="container">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Young Capitalists Investor Club. Built for students aged 14–18.</p>
+    <p style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.75rem;">A Notion-clean learning environment.</p>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

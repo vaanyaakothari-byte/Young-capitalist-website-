@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}{{ stock.company_name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <a href="{% url 'investments' %}" style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">&larr; Back to Directory</a>
+  <div style="display: flex; align-items: baseline; gap: 0.75rem; margin-top: 1rem; margin-bottom: 0.25rem;">
+    <h1 style="margin-bottom: 0;">{{ stock.company_name }}</h1>
+    <span class="badge badge-emerald" style="font-size: 0.85rem; letter-spacing: 0.05em;">{{ stock.ticker }}</span>
+  </div>
+  <p style="font-size: 1.25rem; font-weight: bold; color: var(--emerald-dark);">${{ stock.price }}</p>
+</div>
+
+<!-- Bio Stories Block (Notion Spacing) -->
+<div class="card" style="border-left: 4px solid var(--navy);">
+  <h3 style="margin-bottom: 1rem; font-size: 1.4rem;">Company Story</h3>
+  
+  <div style="margin-bottom: 1.5rem;">
+    <h4 style="color: var(--emerald-dark); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.25rem;">What it does</h4>
+    <p style="color: var(--text-dark); line-height: 1.6;">{{ stock.bio_what }}</p>
+  </div>
+  
+  <div style="margin-bottom: 1.5rem;">
+    <h4 style="color: var(--emerald-dark); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.25rem;">Why it matters</h4>
+    <p style="color: var(--text-dark); line-height: 1.6;">{{ stock.bio_why }}</p>
+  </div>
+  
+  <div>
+    <h4 style="color: var(--emerald-dark); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.25rem;">How it makes money</h4>
+    <p style="color: var(--text-dark); line-height: 1.6;">{{ stock.bio_how }}</p>
+  </div>
+</div>
+
+<!-- Interactive Metrics (Duolingo Style Cards) -->
+<div class="card">
+  <h3 style="margin-bottom: 0.5rem; font-size: 1.4rem;">Financial Snapshots</h3>
+  <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+    💡 Tap on any card below to explain what the number means in plain English.
+  </p>
+  
+  <div class="metrics-grid">
+    <div class="metric-card" data-target="pe-explainer" id="metric-pe">
+      <div class="metric-val">{{ stock.pe_ratio }}</div>
+      <div class="metric-lbl">P/E Ratio</div>
+    </div>
+    
+    <div class="metric-card" data-target="mcap-explainer" id="metric-mcap">
+      <div class="metric-val">{{ stock.market_cap }}</div>
+      <div class="metric-lbl">Market Cap</div>
+    </div>
+    
+    <div class="metric-card" data-target="price-explainer" id="metric-price">
+      <div class="metric-val">${{ stock.price }}</div>
+      <div class="metric-lbl">Current Price</div>
+    </div>
+  </div>
+
+  <!-- Hidden explainers that toggle on card click -->
+  <div id="pe-explainer" class="metrics-explainer" style="display: none;">
+    <h4 style="color: var(--emerald-dark); font-size: 1rem; margin-bottom: 0.5rem;">Understanding P/E Ratio (Price-to-Earnings)</h4>
+    <p style="line-height: 1.5;">
+      The P/E ratio measures how much investors are willing to pay for every dollar of the company's annual profit. A ratio of {{ stock.pe_ratio }} means you are paying ${{ stock.pe_ratio }} for each $1 of profit they make. Think of it as a price tag: high P/E might mean high growth expectations, while low P/E might mean it's on sale or growing slower.
+    </p>
+  </div>
+
+  <div id="mcap-explainer" class="metrics-explainer" style="display: none;">
+    <h4 style="color: var(--emerald-dark); font-size: 1rem; margin-bottom: 0.5rem;">Understanding Market Cap (Market Capitalization)</h4>
+    <p style="line-height: 1.5;">
+      Market Cap is the total dollar value of all the company's stock shares combined. It represents the overall "price tag" to buy the entire company today. Apple's size at {{ stock.market_cap }} places it in the "Mega-Cap" category, meaning it is one of the largest corporate entities on Earth.
+    </p>
+  </div>
+
+  <div id="price-explainer" class="metrics-explainer" style="display: none;">
+    <h4 style="color: var(--emerald-dark); font-size: 1rem; margin-bottom: 0.5rem;">Understanding Share Price</h4>
+    <p style="line-height: 1.5;">
+      This is the cost to buy just one single share of the company. A higher share price doesn't mean a company is "more expensive" overall than another—market cap determines size. The share price is simply the size of the company divided by the total number of slices (shares) it cut itself into.
+    </p>
+  </div>
+
+  {% if stock.metrics_context %}
+    <div class="metrics-explainer" style="display: block; margin-top: 1.5rem; background-color: var(--ivory-dark); border-color: var(--border-notion);">
+      <h4 style="color: var(--navy); font-size: 1rem; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em;">AI Metric Context</h4>
+      <p style="line-height: 1.5; font-size: 0.9rem;">
+        {{ stock.metrics_context }}
+      </p>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Related News Timeline (Morning Brew Style) -->
+<div>
+  <h3 style="margin-bottom: 1rem; font-size: 1.4rem;">News Affecting {{ stock.company_name }}</h3>
+  {% if related_news %}
+    {% for article in related_news %}
+      <div class="card">
+        <span class="badge">{{ article.published_at|date:"M d, Y" }}</span>
+        <h4 class="news-header"><a href="{{ article.url }}" target="_blank">{{ article.headline }}</a></h4>
+        
+        <div class="cause-effect-box">
+          <div class="cause-effect-title">
+            <span>⚙️</span> Cause & Effect Analysis
+          </div>
+          <p style="font-size: 0.95rem; color: var(--text-dark); line-height: 1.5;">
+            {{ article.cause_effect }}
+          </p>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+      <p style="font-size: 0.95rem;">No recent news mappings found for this stock. Update news items in the admin panel to populate this section.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

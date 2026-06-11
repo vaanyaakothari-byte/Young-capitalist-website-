@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 3rem 2rem; background-color: var(--navy); color: var(--ivory); border: none;">
+  <span class="badge badge-emerald" style="margin-bottom: 1rem;">Welcome to the Institution</span>
+  <h1 style="color: var(--ivory); font-size: 2.75rem; margin-bottom: 1rem;">Young Capitalists</h1>
+  <p style="font-size: 1.15rem; max-width: 600px; margin: 0 auto 2rem; color: var(--ivory-dark);">
+    A modern learning space designed for high schoolers. No trading terminal jargon. Just clear concepts, actual cause-and-effect mappings, and practical financial reasoning.
+  </p>
+  <div>
+    {% if not user.is_authenticated %}
+      <a href="{% url 'signup' %}" class="btn btn-emerald" style="font-size: 1rem; padding: 0.75rem 1.5rem; margin-right: 0.5rem;">Join the Club</a>
+      <a href="{% url 'dictionary' %}" class="btn btn-secondary" style="color: var(--ivory); border-color: var(--ivory); font-size: 1rem; padding: 0.75rem 1.5rem;">Explore Dictionary</a>
+    {% else %}
+      <a href="{% url 'challenges' %}" class="btn btn-emerald" style="font-size: 1rem; padding: 0.75rem 1.5rem; margin-right: 0.5rem;">Try Today's Challenge</a>
+      <a href="{% url 'thesis_dashboard' %}" class="btn btn-secondary" style="color: var(--ivory); border-color: var(--ivory); font-size: 1rem; padding: 0.75rem 1.5rem;">Submit a Thesis</a>
+    {% endif %}
+  </div>
+</div>
+
+<div style="margin-top: 3rem; margin-bottom: 3rem;">
+  <h2 style="text-align: center; margin-bottom: 2rem;">Five Pillars of Financial Intelligence</h2>
+  <div class="stock-grid">
+    <div class="card">
+      <span class="badge badge-emerald">1. Investments</span>
+      <h3 style="margin-bottom: 0.5rem;">Company Profiles</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+        What companies actually do, why they matter, and how they make money. Tap metrics to unlock their meanings.
+      </p>
+      <a href="{% url 'investments' %}" style="font-weight: 600; color: var(--emerald);">Browse assets &rarr;</a>
+    </div>
+
+    <div class="card">
+      <span class="badge badge-emerald">2. News Mappings</span>
+      <h3 style="margin-bottom: 0.5rem;">Cause & Effect</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Read current news with visual mapping showing exactly how events impact companies and global sectors.
+      </p>
+      <a href="{% url 'news' %}" style="font-weight: 600; color: var(--emerald);">See the timeline &rarr;</a>
+    </div>
+
+    <div class="card">
+      <span class="badge badge-emerald">3. Challenges</span>
+      <h3 style="margin-bottom: 0.5rem;">Reasoning Checks</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Scenario questions based on news events. Practice explaining your logic and get an AI calibration score.
+      </p>
+      <a href="{% url 'challenges' %}" style="font-weight: 600; color: var(--emerald);">Test yourself &rarr;</a>
+    </div>
+
+    <div class="card">
+      <span class="badge badge-emerald">4. Thesis Reports</span>
+      <h3 style="margin-bottom: 0.5rem;">Student Publishing</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Write financial reports, upload drafts, get structured edits from our team, and publish your work.
+      </p>
+      <a href="{% url 'thesis_dashboard' %}" style="font-weight: 600; color: var(--emerald);">Write reports &rarr;</a>
+    </div>
+
+    <div class="card">
+      <span class="badge badge-emerald">5. Dictionary</span>
+      <h3 style="margin-bottom: 0.5rem;">Jargon Translator</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Investopedia built for 14-year-olds. Complex finance terms explained with lemonade stands and pocket money.
+      </p>
+      <a href="{% url 'dictionary' %}" style="font-weight: 600; color: var(--emerald);">Search terms &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<div class="stock-grid">
+  <!-- Featured Stocks Box -->
+  <div class="card">
+    <h3 style="border-bottom: 2px solid var(--ivory-dark); padding-bottom: 0.5rem; margin-bottom: 1rem;">Featured Profiles</h3>
+    {% if featured_stocks %}
+      {% for stock in featured_stocks %}
+        <div style="margin-bottom: 1rem;">
+          <a href="{% url 'stock_detail' stock.ticker %}" style="font-weight: 600;">{{ stock.company_name }}</a>
+          <span class="stock-ticker">{{ stock.ticker }}</span>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
+            {{ stock.bio_what|truncatewords:15 }}
+          </p>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="font-size: 0.9rem; color: var(--text-muted);">No profiles created yet. Add them in the Admin panel to start generating AI bios!</p>
+    {% endif %}
+  </div>
+
+  <!-- Recent News Mappings -->
+  <div class="card">
+    <h3 style="border-bottom: 2px solid var(--ivory-dark); padding-bottom: 0.5rem; margin-bottom: 1rem;">Cause & Effect Feed</h3>
+    {% if latest_news %}
+      {% for article in latest_news %}
+        <div style="margin-bottom: 1rem;">
+          <span class="badge" style="font-size: 0.7rem;">{{ article.sector_affected }}</span>
+          <p style="font-weight: 600; font-size: 0.95rem; margin: 0.2rem 0;">{{ article.headline }}</p>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            {{ article.cause_effect|truncatewords:15 }}
+          </p>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="font-size: 0.9rem; color: var(--text-muted);">No cause-and-effect mappings added yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

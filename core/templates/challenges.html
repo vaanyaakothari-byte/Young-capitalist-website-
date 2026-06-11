@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Challenges{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2.5rem;">
+  <span class="badge badge-emerald">Challenges</span>
+  <h1 style="margin-bottom: 0.5rem;">Reasoning Calibration</h1>
+  <p style="color: var(--text-muted); font-size: 1.05rem;">
+    Test your logic on market scenarios. You are graded on the quality of your *reasoning*, not just clicking the right arrow direction.
+  </p>
+</div>
+
+<div>
+  {% if challenges %}
+    {% for item in challenges %}
+      <div class="card" id="challenge-{{ item.challenge.id }}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+          <h2 style="font-size: 1.4rem; margin-bottom: 0;">{{ item.challenge.title }}</h2>
+          <span class="badge badge-emerald">{{ item.challenge.concept }}</span>
+        </div>
+        
+        <p style="font-size: 1.05rem; line-height: 1.6; margin-bottom: 1.5rem; color: var(--text-dark);">
+          {{ item.challenge.scenario_description }}
+        </p>
+
+        {% if item.has_responded %}
+          <!-- Student Has Already Answered -->
+          <div style="border-top: 2px solid var(--ivory-dark); padding-top: 1.25rem; margin-top: 1rem;">
+            <div style="display: flex; gap: 2rem; align-items: center; margin-bottom: 1rem;">
+              <div>
+                <span style="font-size: 0.8rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); display: block;">Your Selection</span>
+                <span style="font-size: 1.2rem; font-weight: 700; color: var(--navy);">Option {{ item.response.selected_option }}</span>
+              </div>
+              <div>
+                <span style="font-size: 0.8rem; font-weight: bold; text-transform: uppercase; color: var(--text-muted); display: block;">Calibration Score</span>
+                <span class="calibration-score" style="color: {% if item.response.score >= 80 %}var(--emerald){% else %}var(--navy-light){% endif %};">
+                  {{ item.response.score }}%
+                </span>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <span style="font-weight: 700; font-size: 0.85rem; color: var(--text-muted);">YOUR REASONING:</span>
+              <p style="font-size: 0.95rem; color: var(--text-dark); margin-top: 0.2rem; line-height: 1.5; font-style: italic;">
+                "{{ item.response.student_reasoning }}"
+              </p>
+            </div>
+
+            <div class="calibration-alert" style="background-color: var(--ivory-dark); border-color: var(--border-notion); color: var(--text-dark); margin-bottom: 1rem;">
+              <span style="font-weight: bold; display: block; margin-bottom: 0.25rem; color: var(--navy-light);">🤖 AI Calibration Feedback</span>
+              <p style="font-size: 0.95rem; line-height: 1.5;">
+                {{ item.response.admin_feedback }}
+              </p>
+            </div>
+
+            <div class="calibration-alert">
+              <span style="font-weight: bold; display: block; margin-bottom: 0.25rem;">📝 Ideal Financial Reasoning</span>
+              <p style="font-size: 0.95rem; line-height: 1.5;">
+                {{ item.challenge.ideal_reasoning }}
+              </p>
+            </div>
+          </div>
+        {% else %}
+          <!-- Submission Form for Unanswered Challenge -->
+          <form method="POST" action="{% url 'submit_challenge' item.challenge.id %}" id="form-challenge-{{ item.challenge.id }}">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 1.5rem;">
+              <span style="font-weight: 700; font-size: 0.85rem; color: var(--navy); display: block; margin-bottom: 0.5rem;">SELECT YOUR HYPOTHESIS:</span>
+              
+              <label class="option-label">
+                <input type="radio" name="selected_option" value="A" required>
+                <span class="option-text"><strong style="color: var(--navy);">Option A:</strong> {{ item.challenge.option_a }}</span>
+              </label>
+              
+              <label class="option-label">
+                <input type="radio" name="selected_option" value="B">
+                <span class="option-text"><strong style="color: var(--navy);">Option B:</strong> {{ item.challenge.option_b }}</span>
+              </label>
+              
+              <label class="option-label">
+                <input type="radio" name="selected_option" value="C">
+                <span class="option-text"><strong style="color: var(--navy);">Option C:</strong> {{ item.challenge.option_c }}</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reasoning-{{ item.challenge.id }}">DEFEND YOUR LOGIC (Why are you choosing this option?):</label>
+              <textarea name="student_reasoning" id="reasoning-{{ item.challenge.id }}" rows="4" class="form-control" placeholder="Explain your financial reasonings here. Don't just guess direction—argue your cause-and-effect principles..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-emerald">Submit for Calibration</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card" style="text-align: center; padding: 4rem 2rem;">
+      <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        No quiz challenges are active right now.
+      </p>
+      {% if user.is_staff %}
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          Log into the Admin panel, add a concept (e.g. inflation, compound interest), and Gemini will generate a custom challenge scenario!
+        </p>
+        <a href="/admin/core/challenge/add/" class="btn btn-emerald" target="_blank">Add First Challenge</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

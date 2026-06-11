@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}News Mappings{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2.5rem;">
+  <span class="badge badge-emerald">News Mappings</span>
+  <h1 style="margin-bottom: 0.5rem;">Cause & Effect Feed</h1>
+  <p style="color: var(--text-muted); font-size: 1.05rem;">
+    Global headlines decoded. Learn exactly how market news affects specific sectors and stock portfolios.
+  </p>
+</div>
+
+<div id="news-timeline">
+  {% if articles %}
+    {% for article in articles %}
+      <div class="card" id="news-{{ article.id }}">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <span class="badge badge-emerald">{{ article.sector_affected }}</span>
+          <span style="font-size: 0.85rem; color: var(--text-muted);">{{ article.published_at|date:"M d, Y" }}</span>
+        </div>
+        
+        <h2 class="news-header" style="font-size: 1.35rem; margin-bottom: 1rem;">
+          {% if article.url %}
+            <a href="{{ article.url }}" target="_blank" style="text-decoration: underline;">{{ article.headline }}</a>
+          {% else %}
+            {{ article.headline }}
+          {% endif %}
+        </h2>
+
+        <div class="cause-effect-box">
+          <div class="cause-effect-title">
+            <span>⚙️</span> Cause & Effect Model
+          </div>
+          <p style="font-size: 0.95rem; color: var(--text-dark); line-height: 1.5; margin-bottom: 0.75rem;">
+            {{ article.cause_effect }}
+          </p>
+          
+          {% if article.affected_stocks.all %}
+            <div style="margin-top: 1rem; border-top: 1px solid var(--border-notion); padding-top: 0.5rem; font-size: 0.85rem;">
+              <span style="font-weight: bold; color: var(--text-muted);">Related Portfolios: </span>
+              {% for stock in article.affected_stocks.all %}
+                <a href="{% url 'stock_detail' stock.ticker %}" class="btn btn-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; border-radius: 4px; margin-left: 0.25rem;">
+                  {{ stock.ticker }}
+                </a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card" style="text-align: center; padding: 4rem 2rem;">
+      <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        No news articles or cause-and-effect mappings have been loaded yet.
+      </p>
+      {% if user.is_staff %}
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          Log into the Admin panel, paste a headline, and let Gemini API map the cause-and-effect automatically!
+        </p>
+        <a href="/admin/core/newsarticle/add/" class="btn btn-emerald" target="_blank">Add First News Link</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

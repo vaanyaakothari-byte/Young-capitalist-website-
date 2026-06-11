@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Thesis Dashboard{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+  <div>
+    <span class="badge badge-emerald">Thesis Portal</span>
+    <h1 style="margin-top: 0.5rem; margin-bottom: 0;">Financial Reports</h1>
+  </div>
+  <a href="{% url 'submit_thesis' %}" class="btn btn-emerald">Submit New Report</a>
+</div>
+
+<div class="card" style="border-left: 4px solid var(--emerald); margin-bottom: 2.5rem;">
+  <h3 style="font-size: 1.15rem; margin-bottom: 0.25rem;">Guidelines & SLA</h3>
+  <p style="font-size: 0.9rem; color: var(--text-dark); line-height: 1.5;">
+    Write and submit investment or financial reports on any market topic. Our core team evaluates all drafts. 
+    <br>
+    <strong>SLA:</strong> Reviews are guaranteed within 48 hours.
+    <br>
+    <strong>Revisions:</strong> Max 2 revision rounds per thesis before final publication status is assigned.
+  </p>
+</div>
+
+<div id="reports-list">
+  {% if reports %}
+    {% for report in reports %}
+      <div class="card" id="report-{{ report.id }}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+          <div>
+            <h2 style="font-size: 1.3rem; margin-bottom: 0.2rem;">{{ report.title }}</h2>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Topic: <strong>{{ report.topic }}</strong> | Submitted: {{ report.submitted_at|date:"M d, Y" }}</span>
+          </div>
+          
+          <span class="badge {% if report.status == 'Published' %}badge-emerald{% else %}badge-secondary{% endif %}" style="font-size: 0.8rem; padding: 0.4rem 0.6rem;">
+            {{ report.get_status_display }}
+          </span>
+        </div>
+
+        <div style="margin-top: 1rem; border-top: 1px solid var(--border-notion); padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">DOCUMENT: </span>
+            <a href="{{ report.report_file.url }}" target="_blank" style="color: var(--emerald); font-weight: 600; font-size: 0.9rem; text-decoration: underline;">
+              Download PDF Report
+            </a>
+          </div>
+          
+          <div style="font-size: 0.85rem; color: var(--text-muted);">
+            Last updated: {{ report.updated_at|date:"M d, Y H:i" }}
+          </div>
+        </div>
+
+        {% if report.admin_feedback %}
+          <div class="cause-effect-box" style="margin-top: 1rem; background-color: var(--ivory-dark);">
+            <div class="cause-effect-title" style="color: var(--navy); font-size: 0.8rem;">
+              <span>📝</span> Reviewer Feedback & Edit Notes
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-dark); line-height: 1.5; white-space: pre-line;">
+              {{ report.admin_feedback }}
+            </p>
+          </div>
+        {% else %}
+          <div class="cause-effect-box" style="margin-top: 1rem; text-align: center; border-style: dashed; color: var(--text-muted); padding: 1rem;">
+            <p style="font-size: 0.85rem;">Pending reviewer evaluation. Check back within 48 hours!</p>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card" style="text-align: center; padding: 4rem 2rem;">
+      <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        You haven't submitted any financial reports yet.
+      </p>
+      <a href="{% url 'submit_thesis' %}" class="btn btn-emerald">Submit Your First Report</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

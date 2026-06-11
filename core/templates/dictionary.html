@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Dictionary{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <span class="badge badge-emerald">Dictionary</span>
+  <h1 style="margin-bottom: 0.5rem;">Jargon Translator</h1>
+  <p style="color: var(--text-muted); font-size: 1.05rem;">
+    Finance doesn't have to be confusing. Type any concept below to translate it into plain English.
+  </p>
+</div>
+
+<!-- Search Form -->
+<form method="GET" action="{% url 'dictionary' %}" class="search-container" id="search-form">
+  <input type="text" name="q" value="{{ query }}" placeholder="Type a term like 'Inflation', 'Liquidity', or 'Dividends'..." class="form-control search-input" id="search-query">
+  <button type="submit" class="btn btn-primary">Search</button>
+  {% if query %}
+    <a href="{% url 'dictionary' %}" class="btn btn-secondary" style="display: flex; align-items: center;">Clear</a>
+  {% endif %}
+</form>
+
+<!-- Glossary Cards List -->
+<div>
+  {% if terms %}
+    {% for term in terms %}
+      <div class="card" id="term-{{ term.id }}">
+        <h2 class="glossary-term">{{ term.term }}</h2>
+        <p style="font-size: 1.05rem; line-height: 1.5; color: var(--text-dark);">
+          {{ term.definition_simplified }}
+        </p>
+        
+        {% if term.example_scenario %}
+          <div class="glossary-example">
+            <span style="font-weight: 700; text-transform: uppercase; font-size: 0.75rem; color: var(--emerald-dark); display: block; margin-bottom: 0.25rem;">
+              Real-World Analogy
+            </span>
+            {{ term.example_scenario }}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card" style="text-align: center; padding: 3rem 1.5rem;">
+      <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        We couldn't find any terms matching "{{ query }}".
+      </p>
+      {% if user.is_staff %}
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          You can add this term in the admin panel and let Gemini write the plain-English translations instantly!
+        </p>
+        <a href="/admin/core/dictionaryterm/add/" class="btn btn-emerald" target="_blank">Add "{{ query }}" to Dictionary</a>
+      {% else %}
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          Try searching another term, or ask an administrator to add it!
+        </p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Submit Report{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <a href="{% url 'thesis_dashboard' %}" style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">&larr; Back to Reports</a>
+  <h1 style="margin-top: 1rem; margin-bottom: 0.5rem;">Submit Financial Report</h1>
+  <p style="color: var(--text-muted); font-size: 1.05rem;">
+    Share your market thesis. Our core team reviews drafts within **48 hours (SLA)** with a limit of **2 revision rounds**.
+  </p>
+</div>
+
+<div class="card">
+  <form method="POST" action="{% url 'submit_thesis' %}" enctype="multipart/form-data" id="thesis-form">
+    {% csrf_token %}
+    
+    <div class="form-group">
+      <label class="form-label" for="thesis-title">Report Title</label>
+      <input type="text" name="title" id="thesis-title" class="form-control" placeholder="e.g., The Future of Electric Vehicle Batteries" required>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label" for="thesis-topic">Asset / Industry Topic</label>
+      <input type="text" name="topic" id="thesis-topic" class="form-control" placeholder="e.g., Automotive, Semiconductors, Lithium" required>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label" for="thesis-file">PDF Document</label>
+      <input type="file" name="report_file" id="thesis-file" accept=".pdf" class="form-control" required style="padding: 0.5rem;">
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+        Please upload your report in PDF format only.
+      </p>
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <button type="submit" class="btn btn-emerald">Submit Report for Review</button>
+      <a href="{% url 'thesis_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
