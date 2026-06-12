@@ -69,17 +69,48 @@
   </div>
 </div>
 
+{% if investment_of_the_day %}
+<div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--emerald); background-color: var(--emerald-light);">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+    <h3 style="color: var(--emerald-dark); margin: 0;">🌟 Investment of the Day</h3>
+    <span class="badge badge-emerald">Trending in News</span>
+  </div>
+  <div style="display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.5rem;">
+    <h4 style="margin: 0; font-size: 1.25rem;">
+      {% if investment_of_the_day.symbol %}
+        <a href="{% url 'investment_detail' investment_of_the_day.symbol %}" style="color: var(--navy);">{{ investment_of_the_day.name }}</a>
+      {% else %}
+        <span style="color: var(--navy);">{{ investment_of_the_day.name }}</span>
+      {% endif %}
+    </h4>
+    {% if investment_of_the_day.symbol %}
+      <span class="stock-ticker" style="background-color: white;">{{ investment_of_the_day.symbol }}</span>
+    {% endif %}
+  </div>
+  <p style="font-size: 0.95rem; color: var(--text-dark); margin-bottom: 1rem;">
+    {{ investment_of_the_day.ai_data.why_it_matters|truncatewords:25 }}
+  </p>
+  {% if investment_of_the_day.symbol %}
+    <a href="{% url 'investment_detail' investment_of_the_day.symbol %}" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.8rem; border-color: var(--emerald-dark); color: var(--emerald-dark);">Analyze Investment &rarr;</a>
+  {% endif %}
+</div>
+{% endif %}
+
 <div class="stock-grid">
-  <!-- Featured Stocks Box -->
+  <!-- Featured Investments Box -->
   <div class="card">
     <h3 style="border-bottom: 2px solid var(--ivory-dark); padding-bottom: 0.5rem; margin-bottom: 1rem;">Featured Profiles</h3>
-    {% if featured_stocks %}
-      {% for stock in featured_stocks %}
+    {% if featured_investments %}
+      {% for investment in featured_investments %}
         <div style="margin-bottom: 1rem;">
-          <a href="{% url 'stock_detail' stock.ticker %}" style="font-weight: 600;">{{ stock.company_name }}</a>
-          <span class="stock-ticker">{{ stock.ticker }}</span>
+          {% if investment.symbol %}
+            <a href="{% url 'investment_detail' investment.symbol %}" style="font-weight: 600;">{{ investment.name }}</a>
+          {% else %}
+            <span style="font-weight: 600; color: var(--text-dark);">{{ investment.name }}</span>
+          {% endif %}
+          <span class="stock-ticker">{{ investment.symbol }}</span>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
-            {{ stock.bio_what|truncatewords:15 }}
+            {{ investment.ai_data.what_it_is|truncatewords:15 }}
           </p>
         </div>
       {% endfor %}

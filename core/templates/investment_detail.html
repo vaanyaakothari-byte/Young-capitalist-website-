@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}{{ investment.name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <a href="{% url 'investments' %}" style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">&larr; Back to Directory</a>
+  <div style="display: flex; align-items: baseline; gap: 0.75rem; margin-top: 1rem; margin-bottom: 0.25rem;">
+    <h1 style="margin-bottom: 0;">{{ investment.name }}</h1>
+    {% if investment.symbol %}
+      <span class="badge badge-emerald" style="font-size: 0.85rem; letter-spacing: 0.05em;">{{ investment.symbol }}</span>
+    {% endif %}
+  </div>
+  {% if investment.current_price %}
+    <p style="font-size: 1.25rem; font-weight: bold; color: var(--emerald-dark);">₹{{ investment.current_price }}</p>
+  {% endif %}
+</div>
+
+<!-- Bio Stories Block -->
+<div class="card" style="border-left: 4px solid var(--navy);">
+  <h3 style="margin-bottom: 1rem; font-size: 1.4rem;">Investment Story</h3>
+  
+  <div style="margin-bottom: 1.5rem;">
+    <h4 style="color: var(--emerald-dark); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.25rem;">What it is</h4>
+    <p style="color: var(--text-dark); line-height: 1.6;">{{ investment.ai_data.what_it_is }}</p>
+  </div>
+  
+  <div style="margin-bottom: 1.5rem;">
+    <h4 style="color: var(--emerald-dark); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.25rem;">Why it matters</h4>
+    <p style="color: var(--text-dark); line-height: 1.6;">{{ investment.ai_data.why_it_matters }}</p>
+  </div>
+  
+  <div style="margin-bottom: 1.5rem;">
+    <h4 style="color: var(--emerald-dark); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.25rem;">How it works</h4>
+    <p style="color: var(--text-dark); line-height: 1.6;">{{ investment.ai_data.how_it_works }}</p>
+  </div>
+
+  {% if investment.ai_data.risks %}
+  <div style="margin-bottom: 1.5rem; background-color: #FEF2F2; padding: 1rem; border-left: 4px solid #EF4444; border-radius: 4px;">
+    <h4 style="color: #B91C1C; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.25rem;">⚠️ Investment Risks</h4>
+    <p style="color: #7F1D1D; line-height: 1.5; font-size: 0.95rem; margin: 0;">{{ investment.ai_data.risks }}</p>
+  </div>
+  {% endif %}
+
+  {% if investment.ai_data.beginner_takeaways %}
+  <div style="background-color: var(--emerald-light); padding: 1rem; border-left: 4px solid var(--emerald); border-radius: 4px;">
+    <h4 style="color: var(--emerald-dark); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.25rem;">💡 Beginner Takeaways</h4>
+    <p style="color: var(--emerald-dark); line-height: 1.5; font-size: 0.95rem; margin: 0;">{{ investment.ai_data.beginner_takeaways }}</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Interactive Metrics -->
+<div class="card">
+  <h3 style="margin-bottom: 0.5rem; font-size: 1.4rem;">Market Data</h3>
+  
+  {% if investment.current_price %}
+  <div class="metrics-grid" style="margin-bottom: 1rem;">
+    <div class="metric-card">
+      <div class="metric-val">₹{{ investment.current_price }}</div>
+      <div class="metric-lbl">Current Price</div>
+    </div>
+    
+    <div class="metric-card">
+      <div class="metric-val">₹{{ investment.open_price }}</div>
+      <div class="metric-lbl">Open</div>
+    </div>
+    
+    <div class="metric-card">
+      <div class="metric-val">₹{{ investment.high_price }} / ₹{{ investment.low_price }}</div>
+      <div class="metric-lbl">High / Low</div>
+    </div>
+    
+    <div class="metric-card">
+      <div class="metric-val">₹{{ investment.previous_close }}</div>
+      <div class="metric-lbl">Previous Close</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-val" style="color: {% if investment.change and investment.change > 0 %}green{% elif investment.change and investment.change < 0 %}red{% else %}inherit{% endif %}">
+        {% if investment.change > 0 %}+{% endif %}₹{{ investment.change }} ({% if investment.change_percent > 0 %}+{% endif %}{{ investment.change_percent }}%)
+      </div>
+      <div class="metric-lbl">Today's Change</div>
+    </div>
+  </div>
+
+  <div class="metrics-explainer" style="display: block; background-color: var(--ivory-dark); border-color: var(--border-notion);">
+    <p style="line-height: 1.5; font-size: 0.9rem;">
+      {{ investment.name }} opened at ₹{{ investment.open_price }} and is currently trading at ₹{{ investment.current_price }} ({% if investment.change_percent > 0 %}+{% endif %}{{ investment.change_percent }}%).
+      <br><br>
+      Students, remember that daily fluctuations are normal. Long-term trends matter more than day-to-day changes.
+    </p>
+  </div>
+  {% else %}
+  <p style="color: var(--text-muted); font-size: 0.9rem;">No market data available for this investment type.</p>
+  {% endif %}
+</div>
+
+<!-- Related News Timeline -->
+<div>
+  <h3 style="margin-bottom: 1rem; font-size: 1.4rem;">News Affecting {{ investment.name }}</h3>
+  {% if related_news %}
+    {% for article in related_news %}
+      <div class="card">
+        <span class="badge">{{ article.published_at|date:"M d, Y" }}</span>
+        <h4 class="news-header"><a href="{{ article.url }}" target="_blank">{{ article.headline }}</a></h4>
+        
+        <div class="cause-effect-box">
+          <div class="cause-effect-title">
+            <span>⚙️</span> Cause & Effect Analysis
+          </div>
+          <p style="font-size: 0.95rem; color: var(--text-dark); line-height: 1.5;">
+            {{ article.cause_effect }}
+          </p>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+      <p style="font-size: 0.95rem;">No recent news mappings found for this investment.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

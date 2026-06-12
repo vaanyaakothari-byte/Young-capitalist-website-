@@ -47,10 +47,30 @@
             </div>
 
             <div class="calibration-alert" style="background-color: var(--ivory-dark); border-color: var(--border-notion); color: var(--text-dark); margin-bottom: 1rem;">
-              <span style="font-weight: bold; display: block; margin-bottom: 0.25rem; color: var(--navy-light);">🤖 AI Calibration Feedback</span>
-              <p style="font-size: 0.95rem; line-height: 1.5;">
-                {{ item.response.admin_feedback }}
-              </p>
+              <span style="font-weight: bold; display: block; margin-bottom: 0.75rem; color: var(--navy-light); font-size: 1.1rem;">🤖 AI Calibration Report</span>
+              
+              {% if item.response.ai_data %}
+                <div style="margin-bottom: 0.75rem;">
+                  <strong style="color: var(--emerald-dark); font-size: 0.9rem;">✅ Strengths:</strong>
+                  <p style="font-size: 0.95rem; margin-top: 0.2rem;">{{ item.response.ai_data.strengths }}</p>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <strong style="color: #991B1B; font-size: 0.9rem;">⚠️ Weaknesses:</strong>
+                  <p style="font-size: 0.95rem; margin-top: 0.2rem;">{{ item.response.ai_data.weaknesses }}</p>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <strong style="color: var(--navy-light); font-size: 0.9rem;">🔍 Missing Factors:</strong>
+                  <p style="font-size: 0.95rem; margin-top: 0.2rem;">{{ item.response.ai_data.missing_factors }}</p>
+                </div>
+                <div style="margin-bottom: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-notion);">
+                  <strong style="color: var(--navy); font-size: 0.9rem;">💡 Improvement Strategy:</strong>
+                  <p style="font-size: 0.95rem; margin-top: 0.2rem; font-weight: 500;">{{ item.response.ai_data.improvement }}</p>
+                </div>
+              {% else %}
+                <p style="font-size: 0.95rem; line-height: 1.5;">
+                  {{ item.response.admin_feedback }}
+                </p>
+              {% endif %}
             </div>
 
             <div class="calibration-alert">

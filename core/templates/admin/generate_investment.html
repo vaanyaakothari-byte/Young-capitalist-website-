@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main">
+    <form method="POST" action="">
+        {% csrf_token %}
+        <div>
+            <fieldset class="module aligned">
+                <h2>Generate Investment from AI</h2>
+                <div class="form-row">
+                    <div>
+                        <label class="required" for="investment_name">Investment Name:</label>
+                        <input type="text" name="investment_name" id="investment_name" class="vTextField" required autofocus placeholder="e.g. Reliance Industries, PPF, Nifty 50">
+                        <p class="help">The AI will automatically determine the ticker, sector, and fetch market data.</p>
+                    </div>
+                </div>
+            </fieldset>
+            <div class="submit-row">
+                <input type="submit" value="Generate" class="default" name="_save">
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

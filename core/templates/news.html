@@ -27,21 +27,34 @@
           {% endif %}
         </h2>
 
-        <div class="cause-effect-box">
+          <div class="cause-effect-box">
           <div class="cause-effect-title">
             <span>⚙️</span> Cause & Effect Model
           </div>
           <p style="font-size: 0.95rem; color: var(--text-dark); line-height: 1.5; margin-bottom: 0.75rem;">
             {{ article.cause_effect }}
           </p>
+
+          {% if article.ai_data.why_students_care %}
+          <div style="margin-top: 0.75rem; margin-bottom: 0.75rem; background-color: var(--emerald-light); padding: 0.75rem; border-left: 3px solid var(--emerald); border-radius: 4px;">
+            <strong style="color: var(--emerald-dark); font-size: 0.85rem; display: block; margin-bottom: 0.2rem;">🙋 Why Should I Care?</strong>
+            <p style="color: var(--emerald-dark); font-size: 0.9rem; margin: 0; line-height: 1.4;">{{ article.ai_data.why_students_care }}</p>
+          </div>
+          {% endif %}
           
-          {% if article.affected_stocks.all %}
+          {% if article.affected_investments.all %}
             <div style="margin-top: 1rem; border-top: 1px solid var(--border-notion); padding-top: 0.5rem; font-size: 0.85rem;">
               <span style="font-weight: bold; color: var(--text-muted);">Related Portfolios: </span>
-              {% for stock in article.affected_stocks.all %}
-                <a href="{% url 'stock_detail' stock.ticker %}" class="btn btn-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; border-radius: 4px; margin-left: 0.25rem;">
-                  {{ stock.ticker }}
-                </a>
+              {% for investment in article.affected_investments.all %}
+                {% if investment.symbol %}
+                  <a href="{% url 'investment_detail' investment.symbol %}" class="btn btn-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; border-radius: 4px; margin-left: 0.25rem;">
+                    {{ investment.name }}
+                  </a>
+                {% else %}
+                  <span class="badge badge-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; border-radius: 4px; margin-left: 0.25rem;">
+                    {{ investment.name }}
+                  </span>
+                {% endif %}
               {% endfor %}
             </div>
           {% endif %}

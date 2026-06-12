@@ -6,40 +6,49 @@
   <span class="badge badge-emerald">Investments</span>
   <h1 style="margin-bottom: 0.5rem;">Asset Directory</h1>
   <p style="color: var(--text-muted); font-size: 1.05rem;">
-    Explore public companies, understand how they actually operate, and see what drives their numbers.
+    Explore public companies, commodities, schemes, and understand how they actually operate.
   </p>
 </div>
 
 <div class="stock-grid" id="investments-list">
-  {% if stocks %}
-    {% for stock in stocks %}
-      <div class="card" id="stock-{{ stock.ticker }}">
+  {% if investments %}
+    {% for investment in investments %}
+      <div class="card" id="investment-{{ investment.id }}">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
-          <h2 style="font-size: 1.35rem; margin-bottom: 0;"><a href="{% url 'stock_detail' stock.ticker %}">{{ stock.company_name }}</a></h2>
-          <span class="stock-ticker">{{ stock.ticker }}</span>
+          <h2 style="font-size: 1.35rem; margin-bottom: 0;">
+            {% if investment.symbol %}
+              <a href="{% url 'investment_detail' investment.symbol %}">{{ investment.name }}</a>
+            {% else %}
+              {{ investment.name }}
+            {% endif %}
+          </h2>
+          <span class="stock-ticker">{{ investment.symbol }}</span>
         </div>
+        <span class="badge badge-navy" style="font-size: 0.75rem; margin-bottom: 1rem; display: inline-block;">{{ investment.get_investment_type_display }}</span>
         <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5;">
-          {{ stock.bio_what|truncatewords:20 }}
+          {{ investment.ai_data.what_it_is|truncatewords:20 }}
         </p>
         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-notion); padding-top: 0.75rem; font-size: 0.85rem;">
           <div>
             <span style="font-weight: 600;">Price:</span>
-            <span style="color: var(--emerald-dark); font-weight: bold;">${{ stock.price }}</span>
+            <span style="color: var(--emerald-dark); font-weight: bold;">₹{{ investment.current_price|default:"--" }}</span>
           </div>
-          <a href="{% url 'stock_detail' stock.ticker %}" style="color: var(--emerald); font-weight: 600;">Learn More &rarr;</a>
+          {% if investment.symbol %}
+            <a href="{% url 'investment_detail' investment.symbol %}" style="color: var(--emerald); font-weight: 600;">Learn More &rarr;</a>
+          {% endif %}
         </div>
       </div>
     {% endfor %}
   {% else %}
     <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 4rem 2rem;">
       <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-        No stock profiles have been added to the database yet.
+        No investment profiles have been added to the database yet.
       </p>
       {% if user.is_staff %}
         <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-          Log into the Admin panel and enter a stock ticker (e.g. TSLA, NVDA) to fetch its plain-English bio automatically!
+          Log into the Admin panel and enter an investment name (e.g. Reliance Industries, Gold) to fetch its plain-English bio automatically!
         </p>
-        <a href="/admin/core/stock/add/" class="btn btn-emerald" target="_blank">Add First Stock Profile</a>
+        <a href="/admin/core/investment/add/" class="btn btn-emerald" target="_blank">Add First Investment Profile</a>
       {% endif %}
     </div>
   {% endif %}

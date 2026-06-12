@@ -21,6 +21,8 @@ SECRET_KEY = env('DJANGO_SECRET_KEY', default='django-insecure-key-for-local-dev
 
 DEBUG = env('DEBUG')
 
+GEMINI_API_KEY = env('GEMINI_API_KEY')
+
 ALLOWED_HOSTS = ['*', '.vercel.app', 'localhost', '127.0.0.1']
 
 INSTALLED_APPS = [
